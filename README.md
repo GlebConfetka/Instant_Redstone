@@ -16,8 +16,8 @@ The project goal is to remove game-tick scheduling delays from redstone logic. A
 
 ## Current implementation milestone
 
-- [x] Repeater and comparator scheduled updates are intercepted.
-- [x] Their scheduled block logic is executed immediately in the same server-thread call chain.
+- [x] Repeater and comparator scheduled updates are intercepted and executed immediately.
+- [x] Observer activation is executed immediately; its normal release tick is retained so the pulse remains visible.
 - [x] A FIFO trampoline processes chained diode updates without recursive Java calls.
 - [x] Duplicate pending updates are coalesced.
 - [x] A hard per-drain limit stops pathological infinite update chains from taking down the game.
@@ -29,7 +29,7 @@ The project goal is to remove game-tick scheduling delays from redstone logic. A
 
 "0 ms" here means **no intentional game-tick wait** for the intercepted repeater/comparator update. It does not mean zero CPU time, zero client-render latency, or guaranteed zero latency over a network.
 
-This first synchronous path intentionally targets diodes (repeaters and comparators). It does not yet force buttons to release instantly, bypass observer pulse timing, or alter piston block-event processing. Those components need separate implementations so their intended pulse/hold behavior is not accidentally destroyed.
+The synchronous path currently targets repeaters, comparators, and observer activation. Observer release timing is intentionally preserved so the output pulse remains visible. Button hold duration, observer pulse width, torch burnout cooldown, and piston block-event processing are behavior timers rather than propagation latency; they are not blindly forced to zero.
 
 A huge circuit can consume a large amount of server-thread time. The update-chain guard is there to prevent an infinite circuit from freezing the server indefinitely; it is not a performance optimization.
 
