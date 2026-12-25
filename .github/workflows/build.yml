@@ -7,6 +7,9 @@ on:
     branches: [ "main" ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,9 +29,19 @@ jobs:
           gradle-version: "9.9.4"
 
       - name: Build mod
-        run: gradle --no-daemon build
+        run: gradle --no-daemon --stacktrace build 2>&1 | tee build-output.log
+        shell: bash
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: instant-redstone-build-log
+          path: build-output.log
+          if-no-files-found: warn
 
       - name: Upload mod JAR
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: instant-redstone-2.0.0
