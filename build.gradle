@@ -27,10 +27,13 @@ loom {
     }
 }
 
+def modVersionValue = project.version.toString()
+def archiveNameValue = project.base.archivesName.get()
+
 processResources {
-    inputs.property "version", project.version
+    inputs.property "version", modVersionValue
     filesMatching("fabric.mod.json") {
-        expand "version": project.version
+        expand "version": modVersionValue
     }
 }
 
@@ -47,6 +50,6 @@ java {
 
 jar {
     from("LICENSE") {
-        rename { "${it}_${project.base.archivesName.get()}" }
+        rename { "${it}_${archiveNameValue}" }
     }
 }
