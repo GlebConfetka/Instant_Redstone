@@ -7,6 +7,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DiodeBlock;
+import net.minecraft.world.level.block.ObserverBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -18,9 +19,9 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Runs repeater/comparator scheduled updates synchronously instead of putting
- * them into the next game-tick queue. A FIFO trampoline avoids recursive
- * Java calls when one diode powers another diode.
+ * Runs repeater/comparator updates and observer activation synchronously.
+ * Observer release ticks remain scheduled so observers retain their pulse width.
+ * A FIFO trampoline avoids recursive Java calls in long redstone chains.
  */
 @Mixin(ScheduledTickAccess.class)
 abstract class ScheduledTickAccessMixin {
@@ -40,7 +41,14 @@ abstract class ScheduledTickAccessMixin {
             int delay,
             CallbackInfo ci
     ) {
-        if (!(this instanceof ServerLevel level) || !(block instanceof DiodeBlock)) {
+        if (!(this instanceof ServerLevel level)) {
+            return;
+        }
+
+        boolean instantDiode = block instanceof DiodeBlock;
+        boolean instantObserverActivation = block instanceof ObserverBlock
+                && !level.getBlockState(pos).getValue(ObserverBlock.POWERED);
+        if (!instantDiode && !instantObserverActivation) {
             return;
         }
 
