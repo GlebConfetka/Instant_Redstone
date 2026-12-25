@@ -61,7 +61,7 @@ abstract class ScheduledTickAccessMixin {
     }
 
     private void instant_redstone$intercept(BlockPos pos, Block block, CallbackInfo ci) {
-        if (!(this instanceof ServerLevel level)) {
+        if (!((Object) this instanceof ServerLevel level)) {
             return;
         }
 
