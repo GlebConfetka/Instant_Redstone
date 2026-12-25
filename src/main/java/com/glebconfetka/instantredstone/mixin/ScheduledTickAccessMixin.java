@@ -19,16 +19,11 @@ import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.Set;
 
-/**
- * Runs repeater/comparator updates and observer activation synchronously.
- * Observer release ticks remain scheduled so observers retain their pulse width.
- * A FIFO trampoline avoids recursive Java calls in long redstone chains.
- */
 @Mixin(ScheduledTickAccess.class)
-abstract class ScheduledTickAccessMixin {
-    private static final int MAX_SYNCHRONOUS_UPDATES_PER_DRAIN = 1_000_000;
+public interface ScheduledTickAccessMixin {
+    int MAX_SYNCHRONOUS_UPDATES_PER_DRAIN = 1_000_000;
 
-    private static final ThreadLocal<UpdateQueue> INSTANT_REDSTONE$QUEUE =
+    ThreadLocal<UpdateQueue> INSTANT_REDSTONE$QUEUE =
             ThreadLocal.withInitial(UpdateQueue::new);
 
     @Inject(
@@ -36,7 +31,7 @@ abstract class ScheduledTickAccessMixin {
             at = @At("HEAD"),
             cancellable = true
     )
-    private void instant_redstone$runDiodesImmediately(
+    default void instant_redstone$runDiodesImmediately(
             BlockPos pos,
             Block block,
             int delay,
@@ -50,7 +45,7 @@ abstract class ScheduledTickAccessMixin {
             at = @At("HEAD"),
             cancellable = true
     )
-    private void instant_redstone$runPriorityDiodesImmediately(
+    default void instant_redstone$runPriorityDiodesImmediately(
             BlockPos pos,
             Block block,
             int delay,
@@ -60,7 +55,7 @@ abstract class ScheduledTickAccessMixin {
         instant_redstone$intercept(pos, block, ci);
     }
 
-    private void instant_redstone$intercept(BlockPos pos, Block block, CallbackInfo ci) {
+    default void instant_redstone$intercept(BlockPos pos, Block block, CallbackInfo ci) {
         if (!((Object) this instanceof ServerLevel level)) {
             return;
         }
@@ -117,12 +112,12 @@ abstract class ScheduledTickAccessMixin {
         }
     }
 
-    private static final class UpdateQueue {
+    final class UpdateQueue {
         private final ArrayDeque<Update> updates = new ArrayDeque<>();
         private final Set<Update> pending = new HashSet<>();
         private boolean draining;
     }
 
-    private record Update(ServerLevel level, BlockPos pos, Block block) {
+    record Update(ServerLevel level, BlockPos pos, Block block) {
     }
 }
