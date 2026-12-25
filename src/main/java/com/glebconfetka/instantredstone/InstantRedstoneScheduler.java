@@ -5,6 +5,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.ComparatorBlock;
 import net.minecraft.world.level.block.DiodeBlock;
 import net.minecraft.world.level.block.ObserverBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -24,6 +25,8 @@ public final class InstantRedstoneScheduler {
 
     private static final ThreadLocal<UpdateQueue> QUEUE =
             ThreadLocal.withInitial(UpdateQueue::new);
+    private static final ThreadLocal<Boolean> BYPASS_COMPARATOR_INTERCEPT =
+            ThreadLocal.withInitial(() -> false);
 
     private InstantRedstoneScheduler() {
     }
@@ -34,7 +37,23 @@ public final class InstantRedstoneScheduler {
             Block block,
             CallbackInfo ci
     ) {
+        if (BYPASS_COMPARATOR_INTERCEPT.get()) {
+            return;
+        }
         if (!(access instanceof ServerLevel level)) {
+            return;
+        }
+
+        if (block instanceof ComparatorBlock) {
+            // Comparators need their input state to settle before recalculation.
+            // Keep a one-game-tick delay, but do not inherit the vanilla longer delay.
+            ci.cancel();
+            BYPASS_COMPARATOR_INTERCEPT.set(true);
+            try {
+                access.scheduleTick(pos, block, 1);
+            } finally {
+                BYPASS_COMPARATOR_INTERCEPT.set(false);
+            }
             return;
         }
 
