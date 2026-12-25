@@ -3,7 +3,7 @@
   "id": "instant_redstone",
   "version": "${version}",
   "name": "Instant Redstone",
-  "description": "Instant redstone updates for repeaters, comparators, observers, redstone torches, pistons, redstone lamps, and copper bulbs. Sculk sensor vibration travel and cooldown timing are preserved.",
+  "description": "Instant redstone updates for repeaters, comparators, observers, redstone torches, pistons, redstone lamps, and copper bulbs. Sculk sensor vibration travel delay is removed while pulse and cooldown timing are preserved.",
   "authors": [
     "GlebConfetka"
   ],
