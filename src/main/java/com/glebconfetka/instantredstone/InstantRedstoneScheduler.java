@@ -7,6 +7,10 @@ import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DiodeBlock;
 import net.minecraft.world.level.block.ObserverBlock;
+import net.minecraft.world.level.block.PistonBaseBlock;
+import net.minecraft.world.level.block.RedstoneTorchBlock;
+import net.minecraft.world.level.block.RedstoneLampBlock;
+import net.minecraft.world.level.block.CopperBulbBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
@@ -39,9 +43,14 @@ public final class InstantRedstoneScheduler {
         }
 
         boolean instantDiode = block instanceof DiodeBlock;
+        boolean instantTorch = block instanceof RedstoneTorchBlock;
+        boolean instantPiston = block instanceof PistonBaseBlock;
+        boolean instantLamp = block instanceof RedstoneLampBlock;
+        boolean instantCopperBulb = block instanceof CopperBulbBlock;
         boolean instantObserverActivation = block instanceof ObserverBlock
                 && !level.getBlockState(pos).getValue(ObserverBlock.POWERED);
-        if (!instantDiode && !instantObserverActivation) {
+        if (!instantDiode && !instantTorch && !instantPiston && !instantLamp
+                && !instantCopperBulb && !instantObserverActivation) {
             return;
         }
 
