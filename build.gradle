@@ -25,6 +25,14 @@ loom {
             sourceSet sourceSets.main
         }
     }
+
+    runs {
+        server {
+            server()
+            name "Instant Redstone dedicated-server smoke test"
+            runDir "run/server"
+        }
+    }
 }
 
 def modVersionValue = project.version.toString()
