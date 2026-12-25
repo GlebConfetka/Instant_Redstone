@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.glebconfetka.instantredstone.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": [
+    "RepeaterBlockMixin",
+    "ComparatorBlockMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
