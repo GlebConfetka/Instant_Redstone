@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "instant_redstone",
+  "version": "${version}",
+  "name": "Instant Redstone",
+  "description": "Reduces scheduled delays of redstone components. Version 2.0 development build.",
+  "authors": [
+    "GlebConfetka"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.glebconfetka.instantredstone.InstantRedstone"
+    ]
+  },
+  "mixins": [
+    "instant_redstone.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.2",
+    "java": ">=25",
+    "fabric-api": ">=0.161.2"
+  }
+}
