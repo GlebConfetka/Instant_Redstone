@@ -1,12 +1,10 @@
 # Instant Redstone 2.0
 
-Fabric mod for **Minecraft Java Edition 26.2**.
+A Fabric mod for **Minecraft Java Edition 26.2** targeting synchronous redstone propagation.
 
-## Current development status
+## Goal: 0 ms redstone logic delay
 
-Version 2.0 starts by removing the built-in scheduled delay from redstone repeaters and comparators. Their delay is reduced to the minimum supported game-tick delay (**1 game tick**). Minecraft's normal tick scheduler does not provide a safe general-purpose 0 ms block update.
-
-This is the first implementation milestone, not yet the complete instant-redstone system. Other redstone components will be handled in subsequent milestones after their update paths are verified.
+The project goal is to remove game-tick scheduling delays from redstone logic. Affected updates are executed synchronously on the server thread in the same call chain that schedules them. This is not a claim that CPU execution takes literally zero wall-clock milliseconds: computation still takes time, and Minecraft still sends world changes to clients through its normal networking/rendering pipeline.
 
 ## Requirements
 
@@ -14,27 +12,37 @@ This is the first implementation milestone, not yet the complete instant-redston
 - Java 25
 - Fabric Loader 0.20.1
 - Fabric API 0.161.2+26.2
+- Gradle 9.9.4
+
+## Current implementation milestone
+
+- [x] Repeater and comparator scheduled updates are intercepted.
+- [x] Their scheduled block logic is executed immediately in the same server-thread call chain.
+- [x] A FIFO trampoline processes chained diode updates without recursive Java calls.
+- [x] Duplicate pending updates are coalesced.
+- [x] A hard per-drain limit stops pathological infinite update chains from taking down the game.
+- [ ] Compile against the exact 26.2 game artifacts and verify mixin application.
+- [ ] Run in-game timing and circuit regression tests.
+- [ ] Extend synchronous execution to other redstone components with different semantics.
+
+## Important behavior and limitations
+
+"0 ms" here means **no intentional game-tick wait** for the intercepted repeater/comparator update. It does not mean zero CPU time, zero client-render latency, or guaranteed zero latency over a network.
+
+This first synchronous path intentionally targets diodes (repeaters and comparators). It does not yet force buttons to release instantly, bypass observer pulse timing, or alter piston block-event processing. Those components need separate implementations so their intended pulse/hold behavior is not accidentally destroyed.
+
+A huge circuit can consume a large amount of server-thread time. The update-chain guard is there to prevent an infinite circuit from freezing the server indefinitely; it is not a performance optimization.
 
 ## Build
 
-Use Gradle 9.9.4 and JDK 25:
+With JDK 25 installed:
 
 ```bash
-gradle build
+gradle --no-daemon build
 ```
 
-The mod JAR is written to `build/libs/`.
+The JAR is generated in `build/libs/`.
 
-## Current scope
+## License
 
-- [x] Repeater scheduled delay reduced to 1 game tick
-- [x] Comparator scheduled delay reduced to 1 game tick
-- [ ] Verify behavior in a real 26.2 client/server
-- [ ] Accelerate remaining redstone components without breaking their logic
-- [ ] Add configurable modes and safety controls
-
-## Important
-
-Reducing a component's scheduled delay does not make the entire redstone network update in zero real time. Minecraft still processes block updates on its game tick loop. Large circuits may still cause server/client lag.
-
-This project is unofficial and is not affiliated with Mojang or Microsoft.
+MIT. Unofficial project; not affiliated with Mojang or Microsoft.
