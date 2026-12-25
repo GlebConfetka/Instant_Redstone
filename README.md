@@ -1,21 +1,24 @@
-# Instant Redstone 1.0.0
+# Instant Redstone 1.0.1
 
-A Fabric mod for **Minecraft Java Edition 26.2** that makes repeater, comparator, and observer activation updates run synchronously on the server thread.
-
-## First working release
-
-Version **1.0.0** is the first working release of Instant Redstone. It is based on the build that was tested in-game and confirmed to work. Later experimental changes are not included in this release.
+A Fabric mod for **Minecraft Java Edition 26.2** that executes selected redstone block scheduled updates synchronously on the server thread.
 
 ## Features
 
-- Repeater updates are executed immediately instead of waiting for scheduled game ticks.
-- Comparator updates are also executed immediately.
-- Observer activation is executed immediately; its normal release tick is retained so the pulse remains visible.
-- A FIFO trampoline processes chained diode updates iteratively rather than recursively.
+- Repeaters and comparators: scheduled updates are executed immediately.
+- Observers: activation is immediate; the vanilla release tick is retained so the pulse remains visible.
+- Redstone torches (including wall torches): scheduled state changes are executed immediately.
+- Normal and sticky pistons: scheduled extension/retraction work is executed immediately.
+- Redstone lamps: scheduled turn-off work is executed immediately.
+- Copper bulbs: included in the instant-update scheduler for any scheduled block update.
+- A FIFO trampoline processes chained updates iteratively rather than recursively.
 - Duplicate pending updates are coalesced.
-- A hard per-drain limit stops pathological infinite update chains from running indefinitely.
+- A per-drain safety limit stops pathological infinite update chains.
 
-**Note:** "Instant" means no intentional game-tick scheduling delay for the supported updates. CPU execution still takes time. Very large feedback circuits can consume substantial server-thread time, and the update-chain guard may stop an excessive update chain.
+## Important limitations
+
+- Sculk sensor vibration travel is not yet made instantaneous. Its vanilla vibration listener and cooldown timing are intentionally left unchanged; forcing all sensor timers to zero would break pulse/cooldown behavior.
+- Copper bulbs normally react through neighbor updates rather than a scheduled tick, so their state change is already handled by Minecraft's immediate neighbor-update path. The scheduler whitelist does not itself accelerate that path.
+- “Instant” means the supported scheduled block update is run immediately when scheduled. CPU execution still takes time. Large feedback circuits can cause heavy server-thread load.
 
 ## Requirements
 
@@ -27,9 +30,7 @@ Version **1.0.0** is the first working release of Instant Redstone. It is based 
 
 ## Source code
 
-The complete source code, build scripts, and issue history are available here:
-
-**[Instant Redstone — GitHub source repository](https://github.com/GlebConfetka/Instant_Redstone)**
+[Instant Redstone — GitHub source repository](https://github.com/GlebConfetka/Instant_Redstone)
 
 ## Build
 
