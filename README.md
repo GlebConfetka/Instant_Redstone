@@ -1,10 +1,21 @@
-# Instant Redstone 2.0
+# Instant Redstone 1.0.0
 
-A Fabric mod for **Minecraft Java Edition 26.2** targeting synchronous redstone propagation.
+A Fabric mod for **Minecraft Java Edition 26.2** that makes repeater, comparator, and observer activation updates run synchronously on the server thread.
 
-## Goal: 0 ms redstone logic delay
+## First working release
 
-The project goal is to remove game-tick scheduling delays from redstone logic. Affected updates are executed synchronously on the server thread in the same call chain that schedules them. This is not a claim that CPU execution takes literally zero wall-clock milliseconds: computation still takes time, and Minecraft still sends world changes to clients through its normal networking/rendering pipeline.
+Version **1.0.0** is the first working release of Instant Redstone. It is based on the build that was tested in-game and confirmed to work. Later experimental changes are not included in this release.
+
+## Features
+
+- Repeater updates are executed immediately instead of waiting for scheduled game ticks.
+- Comparator updates are also executed immediately.
+- Observer activation is executed immediately; its normal release tick is retained so the pulse remains visible.
+- A FIFO trampoline processes chained diode updates iteratively rather than recursively.
+- Duplicate pending updates are coalesced.
+- A hard per-drain limit stops pathological infinite update chains from running indefinitely.
+
+**Note:** "Instant" means no intentional game-tick scheduling delay for the supported updates. CPU execution still takes time. Very large feedback circuits can consume substantial server-thread time, and the update-chain guard may stop an excessive update chain.
 
 ## Requirements
 
@@ -14,25 +25,11 @@ The project goal is to remove game-tick scheduling delays from redstone logic. A
 - Fabric API 0.161.2+26.2
 - Gradle 9.9.4
 
-## Current implementation milestone
+## Source code
 
-- [x] Repeater updates are executed immediately.
-- [x] Comparator recalculation is scheduled exactly 1 game tick later so its input state can settle before it reads it.
-- [x] Observer activation is executed immediately; its normal release tick is retained so the pulse remains visible.
-- [x] A FIFO trampoline processes chained diode updates without recursive Java calls.
-- [x] Duplicate pending updates are coalesced.
-- [x] A hard per-drain limit stops pathological infinite update chains from taking down the game.
-- [ ] Compile against the exact 26.2 game artifacts and verify mixin application.
-- [ ] Run in-game timing and circuit regression tests.
-- [ ] Extend synchronous execution to other redstone components with different semantics.
+The complete source code, build scripts, and issue history are available here:
 
-## Important behavior and limitations
-
-"0 ms" here means **no intentional game-tick wait** for intercepted repeater updates and observer activation. Comparators intentionally wait 1 game tick. It does not mean zero CPU time, zero client-render latency, or guaranteed zero latency over a network.
-
-The synchronous path currently targets repeaters and observer activation. Comparators deliberately retain a 1-game-tick recalculation delay because immediate execution can read stale input state. Observer release timing is intentionally preserved so the output pulse remains visible. Button hold duration, observer pulse width, torch burnout cooldown, and piston block-event processing are behavior timers rather than propagation latency; they are not blindly forced to zero.
-
-A huge circuit can consume a large amount of server-thread time. The update-chain guard is there to prevent an infinite circuit from freezing the server indefinitely; it is not a performance optimization.
+**[Instant Redstone — GitHub source repository](https://github.com/GlebConfetka/Instant_Redstone)**
 
 ## Build
 
