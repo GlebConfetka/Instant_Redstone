@@ -22,5 +22,8 @@
     "minecraft": "26.2",
     "java": ">=25",
     "fabric-api": ">=0.161.2"
+  },
+  "contact": {
+    "sources": "https://github.com/GlebConfetka/Instant_Redstone"
   }
 }
