@@ -32,12 +32,37 @@ jobs:
         run: gradle --no-daemon --stacktrace build 2>&1 | tee build-output.log
         shell: bash
 
-      - name: Upload build log
+      - name: Prepare dedicated server
+        run: |
+          mkdir -p run/server
+          printf "eula=true\\n" > run/server/eula.txt
+          printf "online-mode=false\\nserver-port=25575\\n" > run/server/server.properties
+
+      - name: Launch dedicated server smoke test
+        shell: bash
+        run: |
+          set +e
+          timeout 120s gradle --no-daemon runServer > server-smoke.log 2>&1
+          server_exit=$?
+          set -e
+          cat server-smoke.log
+          if [ -f run/server/logs/latest.log ] && grep -q "Done (" run/server/logs/latest.log; then
+            echo "Dedicated server started and Instant Redstone mixins did not prevent startup."
+          else
+            echo "Dedicated server failed to reach the ready state (exit code: $server_exit)."
+            if [ -f run/server/logs/latest.log ]; then cat run/server/logs/latest.log; fi
+            exit 1
+          fi
+
+      - name: Upload build and server logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: instant-redstone-build-log
-          path: build-output.log
+          path: |
+            build-output.log
+            server-smoke.log
+            run/server/logs/latest.log
           if-no-files-found: warn
 
       - name: Upload mod JAR
