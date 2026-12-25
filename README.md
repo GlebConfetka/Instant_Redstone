@@ -16,7 +16,8 @@ The project goal is to remove game-tick scheduling delays from redstone logic. A
 
 ## Current implementation milestone
 
-- [x] Repeater and comparator scheduled updates are intercepted and executed immediately.
+- [x] Repeater updates are executed immediately.
+- [x] Comparator recalculation is scheduled exactly 1 game tick later so its input state can settle before it reads it.
 - [x] Observer activation is executed immediately; its normal release tick is retained so the pulse remains visible.
 - [x] A FIFO trampoline processes chained diode updates without recursive Java calls.
 - [x] Duplicate pending updates are coalesced.
@@ -27,9 +28,9 @@ The project goal is to remove game-tick scheduling delays from redstone logic. A
 
 ## Important behavior and limitations
 
-"0 ms" here means **no intentional game-tick wait** for the intercepted repeater/comparator update. It does not mean zero CPU time, zero client-render latency, or guaranteed zero latency over a network.
+"0 ms" here means **no intentional game-tick wait** for intercepted repeater updates and observer activation. Comparators intentionally wait 1 game tick. It does not mean zero CPU time, zero client-render latency, or guaranteed zero latency over a network.
 
-The synchronous path currently targets repeaters, comparators, and observer activation. Observer release timing is intentionally preserved so the output pulse remains visible. Button hold duration, observer pulse width, torch burnout cooldown, and piston block-event processing are behavior timers rather than propagation latency; they are not blindly forced to zero.
+The synchronous path currently targets repeaters and observer activation. Comparators deliberately retain a 1-game-tick recalculation delay because immediate execution can read stale input state. Observer release timing is intentionally preserved so the output pulse remains visible. Button hold duration, observer pulse width, torch burnout cooldown, and piston block-event processing are behavior timers rather than propagation latency; they are not blindly forced to zero.
 
 A huge circuit can consume a large amount of server-thread time. The update-chain guard is there to prevent an infinite circuit from freezing the server indefinitely; it is not a performance optimization.
 
